@@ -9,14 +9,13 @@ function compare(fpA, fpB) {
   const similarity = union === 0 ? 0 : (common / union) * 100;
 
   // lines that matched (for highlighting)
-  const linesA = new Set(), linesB = new Set();
-  fpA.forEach(f => {
-  if (setB.has(f.hash))
-    for (let l = f.line; l <= (f.endLine || f.line); l++) linesA.add(l);
+ const linesOf = (f) => (f.lines && f.lines.length ? f.lines : [f.line]);
+
+fpA.forEach((f) => {
+  if (setB.has(f.hash)) linesOf(f).forEach((l) => linesA.add(l));
 });
-fpB.forEach(f => {
-  if (setA.has(f.hash))
-    for (let l = f.line; l <= (f.endLine || f.line); l++) linesB.add(l);
+fpB.forEach((f) => {
+  if (setA.has(f.hash)) linesOf(f).forEach((l) => linesB.add(l));
 });
   return {
     similarity: Number(similarity.toFixed(2)),

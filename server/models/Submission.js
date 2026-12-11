@@ -5,7 +5,7 @@ const submissionSchema = new mongoose.Schema({
   studentName: String,
   fileName: String,
   code: String,
-  fingerprints: [{ hash: Number, line: Number, endLine: Number }],
+  fingerprints: [{ hash: Number, line: Number, endLine: Number, lines: [Number] }],
 });
 
 module.exports = mongoose.model('Submission', submissionSchema);

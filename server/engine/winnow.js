@@ -12,7 +12,8 @@ function kgramHashes(tokens, k) {
     out.push({
   hash: hashStr(gram),
   line: tokens[i].line,
-  endLine: tokens[i + k - 1].line,   // NEW
+  endLine: tokens[i + k - 1].line,
+  lines: [...new Set(tokens.slice(i, i + k).map((t) => t.line))],
 });
   }
   return out;
@@ -34,7 +35,16 @@ function winnow(hashes, w) {
   return fps;
 }
 
-function fingerprint(tokens, k = 8, w = 4) {
+const K = 8;
+const W = 4;
+
+function fingerprint(tokens, k = K, w = W) {
   return winnow(kgramHashes(tokens, k), w);
 }
-module.exports = { fingerprint };
+
+// ALL k-gram hashes of the template, as a Set
+function templateHashSet(tokens, k = K) {
+  return new Set(kgramHashes(tokens, k).map((h) => h.hash));
+}
+
+module.exports = { fingerprint, templateHashSet, K, W };

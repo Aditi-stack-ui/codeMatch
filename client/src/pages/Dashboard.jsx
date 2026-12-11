@@ -40,7 +40,7 @@ export default function Dashboard() {
           <div className="card" key={a._id}>
             <h3>{a.title}</h3>
             <p className="muted">
-              {a.files} files · {new Date(a.createdAt).toLocaleDateString()}
+              {a.templateName && <p className="muted">Template ignored: {a.templateName}</p>}
             </p>
             <p>
               Highest similarity:{' '}

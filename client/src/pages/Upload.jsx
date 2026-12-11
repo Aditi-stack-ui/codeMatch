@@ -5,6 +5,7 @@ import api from '../api';
 export default function Upload() {
   const [title, setTitle] = useState('');
   const [files, setFiles] = useState([]);
+  const [template, setTemplate] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ export default function Upload() {
     const formData = new FormData();
     formData.append('title', title);
     files.forEach((f) => formData.append('files', f));
+    if (template) formData.append('template', template);
 
     try {
       const res = await api.post('/assignments', formData);
@@ -50,8 +52,16 @@ export default function Upload() {
         accept=".java,.py,.c,.cpp,.js"
         onChange={(e) => setFiles(Array.from(e.target.files))}
       />
-
       {files.length > 0 && <p className="muted">{files.length} files selected</p>}
+
+      <label>Template / skeleton code (optional)</label>
+      <input
+        type="file"
+        accept=".java,.py,.c,.cpp,.js"
+        onChange={(e) => setTemplate(e.target.files[0] || null)}
+      />
+      <p className="muted">Code given to students. Matches from this file will be ignored.</p>
+
       {error && <p className="error">{error}</p>}
 
       <button onClick={handleSubmit} disabled={loading}>

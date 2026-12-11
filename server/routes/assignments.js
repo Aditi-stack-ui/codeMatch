@@ -1,60 +1,72 @@
 const router = require('express').Router();
 const multer = require('multer');
 const upload = multer({ storage: multer.memoryStorage() });
+const { templateLineSet, stripTemplate } = require('../engine/template');
 
 const Assignment = require('../models/Assignment');
 const Submission = require('../models/Submission');
 const Result = require('../models/Result');
 
 const { tokenize } = require('../engine/tokenizer');
-const { fingerprint } = require('../engine/winnow');
+
 const { compare } = require('../engine/compare');
 
-// 1. Upload files + analyze
-router.post('/', upload.array('files'), async (req, res) => {
-  try {
-    if (!req.files || req.files.length < 2) {
-      return res.status(400).json({ message: 'Upload at least 2 files' });
-    }
+router.post(
+  '/',
+  upload.fields([{ name: 'files' }, { name: 'template', maxCount: 1 }]),
+  async (req, res) => {
+    try {
+      const files = (req.files && req.files.files) || [];
+      const templateFile = req.files && req.files.template && req.files.template[0];
 
-    const assignment = await Assignment.create({
-      title: req.body.title || 'Untitled',
-    });
-
-    const subs = [];
-    for (const f of req.files) {
-      const code = f.buffer.toString('utf8');
-      const sub = await Submission.create({
-        assignmentId: assignment._id,
-        studentName: f.originalname.replace(/\.[^.]+$/, ''),
-        fileName: f.originalname,
-        code,
-        fingerprints: fingerprint(tokenize(code)),
-      });
-      subs.push(sub);
-    }
-
-    // compare every pair
-    const results = [];
-    for (let i = 0; i < subs.length; i++) {
-      for (let j = i + 1; j < subs.length; j++) {
-        const r = compare(subs[i].fingerprints, subs[j].fingerprints);
-        results.push({
-          assignmentId: assignment._id,
-          a: subs[i]._id,
-          b: subs[j]._id,
-          ...r,
-        });
+      if (files.length < 2) {
+        return res.status(400).json({ message: 'Upload at least 2 files' });
       }
-    }
-    await Result.insertMany(results);
 
-    res.json({ assignmentId: assignment._id, files: subs.length, pairs: results.length });
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: 'Server error' });
+      // hashes to ignore (from the teacher's skeleton code)
+      let tplLines = null;
+if (templateFile) {
+  tplLines = templateLineSet(tokenize(templateFile.buffer.toString('utf8')));
+}
+
+      const assignment = await Assignment.create({
+        title: req.body.title || 'Untitled',
+        templateName: templateFile ? templateFile.originalname : undefined,
+      });
+
+      const subs = [];
+      for (const f of files) {
+        const code = f.buffer.toString('utf8');
+        let toks = tokenize(code);
+if (tplLines) toks = stripTemplate(toks, tplLines);
+const fps = fingerprint(toks);
+        subs.push(
+          await Submission.create({
+            assignmentId: assignment._id,
+            studentName: f.originalname.replace(/\.[^.]+$/, ''),
+            fileName: f.originalname,
+            code,
+            fingerprints: fps,
+          })
+        );
+      }
+
+      const results = [];
+      for (let i = 0; i < subs.length; i++) {
+        for (let j = i + 1; j < subs.length; j++) {
+          const r = compare(subs[i].fingerprints, subs[j].fingerprints);
+          results.push({ assignmentId: assignment._id, a: subs[i]._id, b: subs[j]._id, ...r });
+        }
+      }
+      await Result.insertMany(results);
+
+      res.json({ assignmentId: assignment._id, files: subs.length, pairs: results.length });
+    } catch (err) {
+      console.log(err);
+      res.status(500).json({ message: 'Server error' });
+    }
   }
-});
+);
 
 // 2. List all assignments (for dashboard)
 router.get('/', async (req, res) => {
@@ -96,4 +108,5 @@ router.delete('/:id', async (req, res) => {
   await Assignment.findByIdAndDelete(req.params.id);
   res.json({ message: 'Deleted' });
 });
+
 module.exports = router;
