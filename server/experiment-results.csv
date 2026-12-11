@@ -1,0 +1,9 @@
+Case,Expected,k=3,w=3,k=5,w=4,k=8,w=4,k=10,w=4,k=8,w=8
+"Renamed variables + comments","HIGH","100","100","100","100","100"
+"for changed to while","MEDIUM/HIGH","45","28.33","24.59","20.63","31.43"
+"Methods reordered","HIGH","97.83","82","79.59","70.45","84"
+"Renamed copy (prime)","HIGH","100","100","100","100","100"
+"Same task, written independently","LOW/MEDIUM","66.04","36.84","35.09","27.78","43.33"
+"Unrelated (sum vs prime)","LOW","27.94","13.04","5.19","2.78","10.53"
+"Unrelated (sum vs factorial)","LOW","33.33","16.67","12.9","8.33","18.18"
+"Unrelated (prime vs factorial)","LOW","29.31","13.21","6.78","3.17","12.9"
