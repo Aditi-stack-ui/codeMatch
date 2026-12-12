@@ -69,6 +69,7 @@ export default function Results() {
       <div className="card">
         <div className="actions">
           <Link to={`/matrix/${id}`}>View similarity matrix →</Link>
+          <Link to={`/clusters/${id}`}>View copy groups →</Link>
         </div>
         <h2>Suspicious Pairs (highest first)</h2>
 

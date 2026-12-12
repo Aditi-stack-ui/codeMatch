@@ -10,6 +10,7 @@ import Matrix from './pages/Matrix';
 import Flagged from './pages/Flagged';
 import Profile from './pages/Profile';
 import HowItWorks from './pages/HowItWorks';
+import Clusters from './pages/Clusters';
 
 function Protected({ children }) {
   const user = useSelector((s) => s.auth.user);
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/results/:id" element={<Results />} />
         <Route path="/compare/:id" element={<Compare />} />
         <Route path="/matrix/:id" element={<Matrix />} />
+        <Route path="/clusters/:id" element={<Clusters />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

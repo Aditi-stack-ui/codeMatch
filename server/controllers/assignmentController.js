@@ -3,11 +3,10 @@ const Assignment = require('../models/Assignment');
 const Submission = require('../models/Submission');
 const Result = require('../models/Result');
 
-const { tokenize } = require('../engine/tokenizer');
+const { tokenize, langFromName } = require('../engine/tokenizer');
 const { fingerprint } = require('../engine/winnow');
 const { compare } = require('../engine/compare');
 const { templateLineSet, stripTemplate } = require('../engine/template');
-
 const { ALLOWED_FILES: ALLOWED, FLAG_AT } = require('../config');
 
 const wrap = (fn) => async (req, res) => {
@@ -61,7 +60,9 @@ exports.create = wrap(async (req, res) => {
 
   let tplLines = null;
   if (templateFile) {
-    tplLines = templateLineSet(tokenize(templateFile.buffer.toString('utf8')));
+    tplLines = templateLineSet(
+      tokenize(templateFile.buffer.toString('utf8'), langFromName(templateFile.originalname))
+    );
   }
 
   const assignment = await Assignment.create({
@@ -73,7 +74,7 @@ exports.create = wrap(async (req, res) => {
   const subs = [];
   for (const f of files) {
     const code = f.buffer.toString('utf8');
-    let toks = tokenize(code);
+    let toks = tokenize(code, langFromName(f.originalname));
     if (tplLines) toks = stripTemplate(toks, tplLines);
     subs.push(
       await Submission.create({
@@ -170,6 +171,69 @@ exports.exportCsv = wrap(async (req, res) => {
   });
   res.setHeader('Content-Type', 'text/csv');
   res.send(rows.join('\n'));
+});
+
+// Copy groups (union-find over flagged pairs)
+exports.clusters = wrap(async (req, res) => {
+  const subs = await Submission.find({ assignmentId: req.params.id }).select('studentName');
+  const flagged = await Result.find({
+    assignmentId: req.params.id,
+    similarity: { $gte: FLAG_AT },
+  }).select('a b similarity');
+
+  const name = {};
+  const root = {};
+  subs.forEach((s) => {
+    name[String(s._id)] = s.studentName;
+    root[String(s._id)] = String(s._id);
+  });
+
+  const find = (x) => {
+    while (root[x] !== x) {
+      root[x] = root[root[x]];
+      x = root[x];
+    }
+    return x;
+  };
+  flagged.forEach((r) => {
+    const ra = find(String(r.a));
+    const rb = find(String(r.b));
+    if (ra !== rb) root[ra] = rb;
+  });
+
+  const groups = {};
+  subs.forEach((s) => {
+    const g = find(String(s._id));
+    (groups[g] = groups[g] || { members: [], pairs: [] }).members.push({
+      _id: String(s._id),
+      studentName: s.studentName,
+    });
+  });
+  flagged.forEach((r) => {
+    groups[find(String(r.a))].pairs.push({
+      resultId: String(r._id),
+      a: String(r.a),
+      b: String(r.b),
+      aName: name[String(r.a)],
+      bName: name[String(r.b)],
+      similarity: r.similarity,
+    });
+  });
+
+  const clusters = Object.values(groups)
+    .filter((g) => g.members.length >= 2)
+    .map((g) => {
+      const sims = g.pairs.map((p) => p.similarity);
+      return {
+        members: g.members,
+        pairs: g.pairs,
+        avg: Number((sims.reduce((x, y) => x + y, 0) / sims.length).toFixed(1)),
+        max: Math.max(...sims),
+      };
+    })
+    .sort((x, y) => y.members.length - x.members.length || y.max - x.max);
+
+  res.json({ threshold: FLAG_AT, clusters });
 });
 
 exports.remove = wrap(async (req, res) => {

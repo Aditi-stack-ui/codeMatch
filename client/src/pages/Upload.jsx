@@ -54,7 +54,7 @@ export default function Upload() {
       <input
         type="file"
         multiple
-        accept=".java,.py,.c,.cpp,.js"
+        accept=".java,.py,.c,.cpp,.cc,.h,.hpp,.js"
         onChange={(e) => setFiles(Array.from(e.target.files))}
       />
       {files.length > 0 && <p className="muted">{files.length} files selected</p>}
@@ -62,7 +62,7 @@ export default function Upload() {
       <label>Template / skeleton code (optional)</label>
       <input
         type="file"
-        accept=".java,.py,.c,.cpp,.js"
+        accept=".java,.py,.c,.cpp,.cc,.h,.hpp,.js"
         onChange={(e) => setTemplate(e.target.files[0] || null)}
       />
       <p className="muted">Code given to students. Matches from this file are ignored.</p>

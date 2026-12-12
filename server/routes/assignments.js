@@ -17,6 +17,7 @@ router.patch('/pair/:resultId/status', c.setStatus);
 router.get('/:id/results', owned, c.results);
 router.get('/:id/matrix', owned, c.matrix);
 router.get('/:id/export', owned, c.exportCsv);
+router.get('/:id/clusters', owned, c.clusters);
 router.delete('/:id', owned, c.remove);
 
 module.exports = router;

@@ -409,3 +409,14 @@ input:disabled { opacity: 0.6; }
   .stat-num { font-size: 26px; }
   th, td { padding: 8px 6px; font-size: 13px; }
 }
+.actions a + a { margin-left: 18px; }
+.cluster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cluster-head { display: flex; justify-content: space-between; align-items: center; }
+.cluster-head h3 { margin: 0; }
+.graph { width: 100%; max-width: 340px; display: block; margin: 8px auto; }
+.graph line { stroke: rgba(239, 68, 68, 0.75); }
+.graph .edge { cursor: pointer; }
+.graph .edge:hover line { stroke: #fbbf24; }
+.graph .edge text { fill: #fecaca; font-size: 10px; font-weight: 700; }
+.graph .node { fill: #4f46e5; stroke: #a5b4fc; stroke-width: 2; }
+.graph .node-text { fill: #fff; font-size: 9px; font-weight: 700; pointer-events: none; }

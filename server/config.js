@@ -5,6 +5,6 @@ module.exports = {
   FLAG_AT: Number(process.env.FLAG_AT) || 60,
   REVIEW_AT: Number(process.env.REVIEW_AT) || 20,
   PORT: Number(process.env.PORT) || 5000,
-  ALLOWED_FILES: /\.(java|py|c|cpp|js)$/i,
+  ALLOWED_FILES: /\.(java|py|c|cpp|cc|h|hpp|js)$/i,
   MAX_FILE_MB: Number(process.env.MAX_FILE_MB) || 20,
 };
