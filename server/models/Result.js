@@ -7,6 +7,7 @@ const resultSchema = new mongoose.Schema({
   similarity: Number,
   matchedLinesA: [Number],
   matchedLinesB: [Number],
+  status: { type: String, enum: ['pending', 'confirmed', 'cleared'], default: 'pending' },
 });
 
 module.exports = mongoose.model('Result', resultSchema);

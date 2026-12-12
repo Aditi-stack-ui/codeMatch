@@ -35,8 +35,7 @@ function winnow(hashes, w) {
   return fps;
 }
 
-const K = 8;
-const W = 4;
+const { K, W } = require('../config');
 
 function fingerprint(tokens, k = K, w = W) {
   return winnow(kgramHashes(tokens, k), w);
